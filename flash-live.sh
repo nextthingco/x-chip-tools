@@ -82,6 +82,29 @@ wait_for_device() {
   echo " ok"
 }
 
+# dropbear needs a few more seconds than ping: the gadget nic answers icmp
+# before sshd is listening, and the first ssh of install_rootfs then dies with
+# "Connection refused", aborting the flash before anything is written. Wait
+# for a full auth+exec round-trip, not just a reachable ip.
+wait_for_ssh() {
+  echo -n ">> waiting for installer ssh"
+  local ok=0
+  for _ in $(seq 60); do
+    if ssh -i "$KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+      -o ConnectTimeout=3 -o BatchMode=yes "root@$DEV_IP" true >/dev/null 2>&1; then
+      ok=1
+      break
+    fi
+    echo -n "."; sleep 1
+  done
+  [ "$ok" = 1 ] || {
+    echo " timeout"
+    echo "installer ssh never came up; nothing was written" >&2
+    exit 1
+  }
+  echo " ok"
+}
+
 # Drive the FEL-booted installer over ssh: format the SLC UBI volume and
 # stream in the Debian rootfs. The install runs entirely from Linux on the
 # device, so the UBIFS is written through the same sunxi_nand/UBI stack that
@@ -175,4 +198,5 @@ fel_uboot "$UBOOT" \
   write "$UBOOT_ADDR"           "$UBOOTPAD"
 
 wait_for_device
+wait_for_ssh
 install_rootfs
