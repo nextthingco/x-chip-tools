@@ -76,7 +76,7 @@ Log in as `chip` / `chip`.
 - **Nothing happens / no FEL device** — the jumper isn't making contact, or the
   board was already powered when you connected it. Unplug, re-check the FEL-to-GND
   jumper, plug back in. `lsusb` should list `1f3a:efe8` (Allwinner sunxi SoC OTG
-  connector in FEL mode). Check of your micro-USB cable is not a "charge only" cable. 
+  connector in FEL mode). Check if your micro-USB cable is not a "charge only" cable. 
 - **`this sunxi-fel is too old to flash the CHIP`** — your `sunxi-tools` predates
   SPL header version 3 (2021), so `sunxi-fel` refused to tell u-boot where the boot
   script was and the board just booted its existing NAND image. Nothing was erased.
