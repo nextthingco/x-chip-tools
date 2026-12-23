@@ -23,6 +23,7 @@ from upstream git:
 sudo apt install -y build-essential git pkg-config libusb-1.0-0-dev libz-dev libfdt-dev
 git clone https://github.com/linux-sunxi/sunxi-tools
 make -C sunxi-tools && sudo make -C sunxi-tools install
+make -C sunxi-tools misc && sudo make -C sunxi-tools install-misc
 ```
 
 That installs into `/usr/local/bin`, ahead of any packaged copy.
@@ -75,15 +76,20 @@ Log in as `chip` / `chip`.
 - **Nothing happens / no FEL device** — the jumper isn't making contact, or the
   board was already powered when you connected it. Unplug, re-check the FEL-to-GND
   jumper, plug back in. `lsusb` should list `1f3a:efe8` (Allwinner sunxi SoC OTG
-  connector in FEL mode).
+  connector in FEL mode). Check of your micro-USB cable is not a "charge only" cable. 
 - **`this sunxi-fel is too old to flash the CHIP`** — your `sunxi-tools` predates
   SPL header version 3 (2021), so `sunxi-fel` refused to tell u-boot where the boot
   script was and the board just booted its existing NAND image. Nothing was erased.
   Build from upstream git (see Requirements above).
+- **`./update.sh` says `ERROR: missing required tool(s): sunxi-nand-image-builder`** - your
+  `sunxi-tools` install is not complete. Build from upstream git including the misc tools
+  (see Requirements above).
 - **`gadget NIC never appeared`** — the live installer booted but its USB network
   interface didn't come up on the host. Check `dmesg` for a `usb0`-style interface;
   some network managers need a moment to configure it (the device runs its own
-  DHCP server, so no manual addressing).
+  DHCP server, so no manual addressing). If your Linux install does not automatically
+  configures any new interface with DHCP, you will have to start `dhclient` yourself
+  with the name of the discovered gadget-nic interface
 - **Flashing is slow** — expected. The rootfs streams over USB and is written to
   raw NAND on a 1 GHz ARMv7; the GUI images take a while.
 
